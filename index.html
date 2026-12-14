@@ -1,0 +1,2584 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f1ea" id="metaThemeColor">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon_water.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SaltWise">
+<meta name="description" content="SaltWise — Modern water softener journal, salt inventory & hardness log.">
+<title>SaltWise — Water Softener Journal</title>
+<style>
+:root {
+  --bg: #f5f1ea;
+  --paper: #fcfaf6;
+  --paper-alt: #efe9de;
+  --input-bg: #ffffff;
+  --ink: #1d2b28;
+  --ink-2: #4b5d59;
+  --muted: #768783;
+  --rule: #e1d9cb;
+  --rule-strong: #cfc4b2;
+
+  --accent: #2c6e5c;
+  --accent-hover: #225849;
+  --accent-soft: #e2efe9;
+  --accent-ink: #1b4a3d;
+
+  --warm: #b56c23;
+  --warm-soft: #faefe3;
+  --warm-rule: #ebd0b0;
+
+  --danger: #b83b36;
+  --danger-soft: #fae9e8;
+  --danger-rule: #ebc2bf;
+
+  --ok: #266b4e;
+  --ok-soft: #e3f0ea;
+  --ok-rule: #bed9cd;
+
+  --shadow-card: 0 2px 10px rgba(29, 43, 40, 0.045);
+  --shadow-modal: 0 20px 50px rgba(20, 31, 29, 0.22);
+  --r-lg: 18px;
+  --r-md: 13px;
+  --r-sm: 9px;
+
+  /* Modern expressive editorial + geometric pairing */
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+[data-theme="dark"] {
+  --bg: #141918;
+  --paper: #1b2220;
+  --paper-alt: #222b28;
+  --input-bg: #151b19;
+  --ink: #ebe7df;
+  --ink-2: #b5bdb9;
+  --muted: #828e8a;
+  --rule: #2b3532;
+  --rule-strong: #3a4743;
+
+  --accent: #49a68c;
+  --accent-hover: #58b89d;
+  --accent-soft: rgba(73, 166, 140, 0.15);
+  --accent-ink: #7fd4bc;
+
+  --warm: #e09646;
+  --warm-soft: rgba(224, 150, 70, 0.15);
+  --warm-rule: rgba(224, 150, 70, 0.3);
+
+  --danger: #e36b66;
+  --danger-soft: rgba(227, 107, 102, 0.15);
+  --danger-rule: rgba(227, 107, 102, 0.3);
+
+  --ok: #52bd8f;
+  --ok-soft: rgba(82, 189, 143, 0.15);
+  --ok-rule: rgba(82, 189, 143, 0.3);
+
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.58 var(--font-sans);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, .display-font {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-variation-settings: "SOFT" 50, "WONK" 1;
+}
+
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+
+.ico {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+}
+.ico-sm { width: 15px; height: 15px; }
+
+/* Journal Header */
+.topbar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.brand { display: flex; align-items: center; gap: 11px; }
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--rule);
+  display: grid;
+  place-items: center;
+}
+.brand h1 { font-size: 21px; margin: 0; line-height: 1.1; color: var(--ink); }
+.brand-sub { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; font-weight: 500; }
+
+.top-right { display: flex; align-items: center; gap: 8px; }
+.today-pill {
+  font-size: 12px;
+  color: var(--ink-2);
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-weight: 550;
+}
+
+.icon-round {
+  width: 35px;
+  height: 35px;
+  border-radius: 99px;
+  border: 1px solid var(--rule);
+  background: var(--paper-alt);
+  color: var(--ink-2);
+  display: grid;
+  place-items: center;
+  transition: 0.15s ease;
+}
+.icon-round:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Buttons */
+.btn {
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-soft { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
+.btn-soft:hover { filter: brightness(0.97); }
+.btn-ghost { background: var(--paper); color: var(--ink); border-color: var(--rule); }
+.btn-ghost:hover { background: var(--paper-alt); border-color: var(--rule-strong); }
+.btn-small { padding: 6.5px 12px; font-size: 12.5px; border-radius: 8px; }
+
+/* View Mode Switcher */
+.view-switch {
+  display: inline-flex;
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+.view-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: 0.14s ease;
+}
+.view-btn.active {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Desktop Layout */
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+.layout {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 22px 48px;
+  display: grid;
+  grid-template-columns: 215px minmax(0, 1fr);
+  gap: 28px;
+  flex: 1;
+}
+
+.sidenav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  position: sticky;
+  top: 84px;
+  align-self: start;
+}
+.sidenav-heading {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 10px 12px 5px;
+}
+.nav-item {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  font-size: 13.5px;
+  font-weight: 550;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: 0.14s ease;
+}
+.nav-item:hover { background: var(--paper-alt); color: var(--ink); }
+.nav-item.active {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 650;
+}
+.nav-dot {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--warm-soft);
+  color: var(--warm);
+}
+
+.journal-note-box {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.52;
+}
+.journal-note-box strong {
+  color: var(--ink);
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Page Header */
+.main { min-width: 0; }
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+  flex-wrap: wrap;
+}
+.page-head h2 { font-size: 27px; margin: 0 0 3px; }
+.page-head p { margin: 0; color: var(--muted); font-size: 13.5px; }
+.head-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Pocket Cards & Grid */
+.grid { display: grid; gap: 14px; }
+.pocket-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
+.pocket-2 { grid-template-columns: 1.15fr 1fr; margin-bottom: 16px; }
+.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.stat-label { font-size: 12px; color: var(--muted); font-weight: 650; display: flex; justify-content: space-between; align-items: center; }
+.stat-val { font-size: 27px; font-weight: 750; letter-spacing: -0.03em; margin: 8px 0 3px; line-height: 1.1; }
+.stat-sub { font-size: 12px; color: var(--ink-2); }
+
+/* Schedule Folio Card */
+.schedule-banner {
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: 15px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.schedule-banner .kicker { font-size: 10.5px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.schedule-banner.due .kicker { color: var(--warm); }
+.schedule-banner.late .kicker { color: var(--danger); }
+.schedule-banner h3 { font-family: var(--font-display); font-size: 21px; margin: 3px 0 2px; font-weight: 600; }
+.schedule-banner p { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+
+.days-pill {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  text-align: center;
+  min-width: 66px;
+  flex-shrink: 0;
+}
+.days-pill strong { display: block; font-size: 18px; line-height: 1.1; color: var(--ink); }
+.days-pill span { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+
+/* Stock Meter */
+.meter-row { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 9px; }
+.meter-num { font-size: 24px; font-weight: 750; }
+.meter-num small { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.meter-track { height: 9px; background: var(--paper-alt); border-radius: 99px; overflow: hidden; border: 1px solid var(--rule); }
+.meter-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s ease; }
+.meter-fill.warn { background: var(--warm); }
+.meter-fill.danger { background: var(--danger); }
+.meter-foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 7px; }
+
+/* Callouts & Badges */
+.callout {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  font-size: 12.5px;
+  line-height: 1.45;
+  background: var(--paper-alt);
+  color: var(--ink-2);
+  border: 1px solid var(--rule);
+}
+.callout.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-rule); }
+.callout.warn { background: var(--warm-soft); color: var(--warm); border-color: var(--warm-rule); }
+.callout.danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-rule); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 650;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.badge.warn { background: var(--warm-soft); color: var(--warm); }
+.badge.danger { background: var(--danger-soft); color: var(--danger); }
+.badge.muted { background: var(--paper-alt); color: var(--ink-2); border: 1px solid var(--rule); }
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+.card-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+.card-head small { font-size: 12px; color: var(--muted); }
+
+/* Ledger / Activity List */
+.entry-list { display: flex; flex-direction: column; }
+.entry-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--rule);
+}
+.entry-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.entry-main strong { font-size: 13.5px; display: block; color: var(--ink); font-weight: 600; }
+.entry-main span { font-size: 12px; color: var(--muted); }
+.entry-delta { font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+.ppm-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ppm-tile {
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: 12px;
+}
+.ppm-tile span { font-size: 11.5px; color: var(--muted); display: block; }
+.ppm-tile strong { font-size: 22px; font-weight: 750; margin-top: 2px; display: block; }
+.ppm-tile strong small { font-size: 12px; font-weight: 500; color: var(--muted); }
+
+/* Sections & Tables */
+.section { display: none; animation: reveal 0.16s ease; }
+.section.active { display: block; }
+@keyframes reveal { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 13px;
+  flex-wrap: wrap;
+}
+.toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.toolbar h3 { margin: 0; font-size: 15.5px; font-weight: 700; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--r-md); background: var(--paper); }
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+th, td { text-align: left; padding: 11.5px 13px; border-bottom: 1px solid var(--rule); font-size: 13.5px; }
+th {
+  background: var(--paper-alt);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+tr:last-child td { border-bottom: 0; }
+.row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.mini-btn {
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink-2);
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.mini-btn:hover { background: var(--paper-alt); color: var(--ink); }
+.mini-btn.del:hover { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-rule); }
+
+/* Record Card View */
+.record-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+.record-card {
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.record-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.record-card-title { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+.record-card-date { font-size: 12px; color: var(--muted); font-weight: 550; }
+.record-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.record-card-notes { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.record-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+  margin-top: auto;
+}
+
+.show-more-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  flex-wrap: wrap;
+}
+.showing-caption { font-size: 12.5px; color: var(--muted); }
+
+.empty {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  background: var(--paper-alt);
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--r-md);
+}
+.empty b { display: block; color: var(--ink); margin-bottom: 3px; font-size: 13.5px; }
+
+/* Charts */
+.chart {
+  height: 185px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 14px 4px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.col-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 6px;
+  min-width: 0;
+}
+.col-bar {
+  width: min(32px, 72%);
+  min-height: 4px;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--accent);
+  transition: height 0.25s ease;
+}
+.col-bar.raw { background: var(--rule-strong); }
+.col-val { font-size: 11px; color: var(--ink-2); font-weight: 600; }
+.col-lbl { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+.legend { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.legend-item {
+  font-size: 12px;
+  color: var(--ink-2);
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  padding: 4px 10px;
+  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.swatch { width: 8px; height: 8px; border-radius: 50%; }
+
+/* Forms & Quick Option Pills */
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.field label { font-size: 12.5px; font-weight: 650; color: var(--ink-2); }
+.field input, .field select, .field textarea, .filters input, .filters select {
+  width: 100%;
+  border: 1px solid var(--rule);
+  background: var(--input-bg);
+  color: var(--ink);
+  border-radius: var(--r-sm);
+  padding: 9.5px 11px;
+  font-size: 14px;
+  outline: none;
+}
+.filters input, .filters select { padding: 7px 10px; font-size: 13px; }
+.field input:focus, .field select:focus, .field textarea:focus, .filters input:focus, .filters select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.field textarea { min-height: 72px; resize: vertical; }
+.form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.span-2 { grid-column: span 2; }
+
+.pills-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.opt-pill {
+  border: 1px solid var(--rule);
+  background: var(--paper-alt);
+  color: var(--ink-2);
+  border-radius: 99px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 650;
+  transition: 0.12s ease;
+}
+.opt-pill:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.42; }
+.footer { padding: 24px 0 8px; text-align: center; font-size: 12px; color: var(--muted); }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 25, 23, 0.55);
+  backdrop-filter: blur(2px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  width: min(490px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px;
+  box-shadow: var(--shadow-modal);
+}
+.modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.modal-top h3 { margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+.x-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: var(--paper-alt);
+  color: var(--ink-2);
+  display: grid;
+  place-items: center;
+}
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(14px);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 550;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.2s ease;
+  z-index: 60;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Mobile Pocket Bar */
+.mobile-bar { display: none; }
+
+@media (max-width: 900px) {
+  .pocket-4 { grid-template-columns: repeat(2, 1fr); }
+  .pocket-2 { grid-template-columns: 1fr; }
+  .record-cards { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: 1fr; padding: 18px 16px 92px; }
+  .sidenav { display: none; }
+  .today-pill { display: none; }
+  .mobile-bar {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    padding: 6px max(6px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom));
+    justify-content: space-around;
+  }
+  .mobile-bar .nav-item {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    font-size: 10.5px;
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+  }
+  .toast { bottom: 78px; }
+}
+
+@media (max-width: 560px) {
+  body { font-size: 14.5px; line-height: 1.55; }
+  .topbar-inner { padding: 12px 14px; }
+  .brand-sub { display: none; }
+  .hide-sm { display: none; }
+  .page-head h2 { font-size: 23px; }
+  .pocket-4 { gap: 10px; }
+  .card { padding: 15px; border-radius: 15px; }
+  .stat-val { font-size: 24px; }
+  .cols-2, .form-2 { grid-template-columns: 1fr; }
+  .span-2 { grid-column: auto; }
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .modal-box { border-radius: 20px 20px 0 0; max-height: 92vh; }
+}
+
+/* SOP & Guided Step-by-Step Mode */
+.sop-safety-banner {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-rule);
+  color: var(--danger);
+  border-radius: var(--r-md);
+  padding: 13px 15px;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.sop-safety-banner strong { display: block; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 2px; }
+
+.sop-step-card {
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+}
+.sop-step-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.step-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.sop-step-card h4 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+.sop-step-card ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13.5px; }
+.sop-step-card li { margin-bottom: 5px; }
+.sop-step-card li:last-child { margin-bottom: 0; }
+
+.guided-box {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-lg);
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-card);
+}
+.guided-progress-track {
+  height: 7px;
+  background: var(--paper-alt);
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  margin: 10px 0 16px;
+}
+.guided-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+  transition: width 0.25s ease;
+}
+.guided-stage-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.guided-stage-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+.guided-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 12px 0 14px;
+}
+.guided-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  font-size: 13.5px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.guided-check-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.guided-check-item.done { opacity: 0.72; text-decoration: line-through; }
+
+.timer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.timer-readout { font-size: 20px; font-weight: 800; color: var(--accent-ink); }
+.guided-nav-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  flex-wrap: wrap;
+}
+
+
+/* PWA Install Card & Backup Status */
+.pwa-install-card {
+  background: var(--accent-soft);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-md);
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.pwa-install-card strong { display: block; font-size: 13.5px; color: var(--accent-ink); }
+.pwa-install-card span { font-size: 12px; color: var(--ink-2); }
+
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        </div>
+        <div>
+          <h1>SaltWise</h1>
+          <span class="brand-sub">Home Water Softener Journal</span>
+        </div>
+      </div>
+      <div class="top-right">
+        <span class="today-pill num" id="todayChip"></span>
+        <button class="btn btn-ghost btn-small" onclick="openModal('purchase')" title="Buy Salt">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="hide-sm">Buy salt</span>
+        </button>
+        <button class="btn btn-primary btn-small" onclick="openModal('regen')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Log regen
+        </button>
+        <button class="icon-round" id="themeBtn" onclick="toggleTheme()" title="Toggle light/dark journal" aria-label="Toggle theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidenav">
+      <div class="sidenav-heading">Folio</div>
+      <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Overview
+      </button>
+      <button class="nav-item" data-page="regeneration" onclick="navigate('regeneration')">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        Regenerations
+      </button>
+      <button class="nav-item" data-page="inventory" onclick="navigate('inventory')">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Salt stock
+        <span class="nav-dot" id="navLowDot" style="display:none">Low</span>
+      </button>
+      <button class="nav-item" data-page="hardness" onclick="navigate('hardness')">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        Hardness log
+      </button>
+      <button class="nav-item" data-page="sop" onclick="navigate('sop')">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Regen SOP
+      </button>
+      <button class="nav-item" data-page="reports" onclick="navigate('reports')">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Notes & reports
+      </button>
+
+      <div class="sidenav-heading" style="margin-top:8px">Setup</div>
+      <button class="nav-item" data-page="settings" onclick="navigate('settings')">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Preferences & backup
+      </button>
+
+      <div class="journal-note-box">
+        <strong>Steady water care</strong>
+        Keep salt above safety stock, log regenerations on time, and test hardness periodically.
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- OVERVIEW -->
+      <section id="page-dashboard" class="section active">
+        <div class="page-head">
+          <div>
+            <h2>Softener at a Glance</h2>
+            <p>Cycle cadence, salt packets on hand, and recent hardness readings.</p>
+          </div>
+          <div class="head-btns">
+            <button class="btn btn-ghost btn-small" onclick="openModal('hardness')">+ Test</button>
+            <button class="btn btn-soft btn-small" onclick="openModal('purchase')">+ Buy salt</button>
+            <button class="btn btn-primary btn-small" onclick="openModal('regen')">+ Log regen</button>
+          </div>
+        </div>
+
+        <div class="grid pocket-4">
+          <div class="card">
+            <div class="stat-label">Salt on hand</div>
+            <div class="stat-val num" id="mStock">4</div>
+            <div class="stat-sub">Combined packets</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Next regeneration</div>
+            <div class="stat-val num" id="mNext">—</div>
+            <div class="stat-sub" id="mNextFoot">No cycle logged yet</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Cycles this month</div>
+            <div class="stat-val num" id="mCycles">0</div>
+            <div class="stat-sub">Completed regenerations</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Spend this month</div>
+            <div class="stat-val num" id="mSpend">₹0</div>
+            <div class="stat-sub">Recorded salt purchases</div>
+          </div>
+        </div>
+
+        <div class="grid pocket-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Regeneration cadence</h3>
+              <span class="badge muted num" id="intervalLabel">Every 7 days</span>
+            </div>
+            <div class="schedule-banner" id="scheduleBanner">
+              <div>
+                <div class="kicker" id="dueKicker">SCHEDULE</div>
+                <h3 id="dueDate">Not scheduled</h3>
+                <p id="dueSub">Log a regeneration to start your cycle countdown.</p>
+              </div>
+              <div class="days-pill" id="daysPill">
+                <strong class="num">—</strong>
+                <span>days</span>
+              </div>
+            </div>
+            <div id="scheduleCallout"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Salt reserve</h3>
+              <small>Safety floor: <b class="num" id="safetyLabel">3</b> pkts</small>
+            </div>
+            <div class="meter-row">
+              <span style="font-size:13px;color:var(--ink-2)">Available balance</span>
+              <span class="meter-num num" id="stockLarge">4 <small>packets</small></span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="stockFill" style="width:40%"></div></div>
+            <div class="meter-foot">
+              <span id="stockLeft">4 packets ready</span>
+              <span id="stockTarget">Target: 10</span>
+            </div>
+            <div id="stockCallout"></div>
+          </div>
+        </div>
+
+        <div class="grid cols-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Recent entries</h3>
+              <button class="btn btn-ghost btn-small" onclick="navigate('regeneration')">All logs</button>
+            </div>
+            <div id="recentEntries" class="entry-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Latest water test</h3>
+              <button class="btn btn-soft btn-small" onclick="openModal('hardness')">+ Add test</button>
+            </div>
+            <div id="hardnessSnapshot"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REGENERATIONS -->
+      <section id="page-regeneration" class="section">
+        <div class="page-head">
+          <div>
+            <h2>Regeneration History</h2>
+            <p>Each completed cycle deducts packets from your combined salt balance.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('regen')">+ Log regeneration</button>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <h3>Recorded cycles</h3>
+              <div class="view-switch" id="viewSwitch-regen"></div>
+            </div>
+            <div class="filters">
+              <input id="regenSearch" placeholder="Search notes or date..." oninput="resetLimitAndRender('regen')" style="max-width:210px">
+              <select id="regenYear" onchange="resetLimitAndRender('regen')" style="max-width:125px"><option value="">All years</option></select>
+            </div>
+          </div>
+          <div id="regenTable"></div>
+        </div>
+      </section>
+
+      <!-- SALT STOCK -->
+      <section id="page-inventory" class="section">
+        <div class="page-head">
+          <div>
+            <h2>Salt Stock & Purchases</h2>
+            <p>One combined packet balance across brands, with full purchase & ledger history.</p>
+          </div>
+          <div class="head-btns">
+            <button class="btn btn-ghost" onclick="openModal('adjust')">Adjust stock</button>
+            <button class="btn btn-primary" onclick="openModal('purchase')">+ Record purchase</button>
+          </div>
+        </div>
+
+        <div class="grid pocket-4">
+          <div class="card"><div class="stat-label">Available</div><div class="stat-val num" id="iStock">4</div><div class="stat-sub">Packets on hand</div></div>
+          <div class="card"><div class="stat-label">Purchased</div><div class="stat-val num" id="iBought">0</div><div class="stat-sub">Total packets bought</div></div>
+          <div class="card"><div class="stat-label">Consumed</div><div class="stat-val num" id="iUsed">0</div><div class="stat-sub">Total packets used</div></div>
+          <div class="card"><div class="stat-label">Lifetime spend</div><div class="stat-val num" id="iSpend">₹0</div><div class="stat-sub">All recorded purchases</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head"><h3>Reserve standing</h3><span class="badge" id="inventoryStatus">Healthy</span></div>
+          <div class="meter-row"><span style="color:var(--ink-2)">Packets available</span><span class="meter-num num" id="inventoryLarge">4</span></div>
+          <div class="meter-track"><div class="meter-fill" id="inventoryFill" style="width:40%"></div></div>
+          <div class="meter-foot"><span>Safety floor: <b id="inventorySafety">3</b></span><span id="reorderHint">Target: 10</span></div>
+          <div id="inventoryCallout"></div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <h3>Salt purchase history</h3>
+              <div class="view-switch" id="viewSwitch-purchase"></div>
+            </div>
+            <span style="font-size:12px;color:var(--muted)">Brand & unit price per entry</span>
+          </div>
+          <div id="purchaseTable"></div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <h3>Stock ledger</h3>
+              <div class="view-switch" id="viewSwitch-ledger"></div>
+            </div>
+            <span style="font-size:12px;color:var(--muted)">Opening + purchases − usage ± adjustments</span>
+          </div>
+          <div id="ledgerTable"></div>
+        </div>
+      </section>
+
+      <!-- HARDNESS -->
+      <section id="page-hardness" class="section">
+        <div class="page-head">
+          <div>
+            <h2>Hardness Log</h2>
+            <p>Raw vs. softened water readings (ppm as CaCO₃) over time.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('hardness')">+ Add test</button>
+        </div>
+
+        <div class="grid pocket-4">
+          <div class="card"><div class="stat-label">Latest raw</div><div class="stat-val num" id="hRaw">—</div><div class="stat-sub">ppm feed water</div></div>
+          <div class="card"><div class="stat-label">Latest softened</div><div class="stat-val num" id="hSoft">—</div><div class="stat-sub">ppm treated water</div></div>
+          <div class="card"><div class="stat-label">Reduction</div><div class="stat-val num" id="hEff">—</div><div class="stat-sub">Latest test % drop</div></div>
+          <div class="card"><div class="stat-label">Last tested</div><div class="stat-val num" id="hLast">—</div><div class="stat-sub" id="hCountFoot">0 tests</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head"><h3>Reading comparison</h3><small>ppm across recent test dates</small></div>
+          <div id="hardnessChart"></div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <h3>Water test history</h3>
+              <div class="view-switch" id="viewSwitch-hardness"></div>
+            </div>
+          </div>
+          <div id="hardnessTable"></div>
+        </div>
+      </section>
+
+      <!-- REGEN SOP & STEP-BY-STEP GUIDE -->
+      <section id="page-sop" class="section">
+        <div class="page-head">
+          <div>
+            <h2>Regeneration SOP & Step Guide</h2>
+            <p>Dual-vessel salt recharge procedure for sand/media pre-filter and resin softener.</p>
+          </div>
+          <div class="head-btns">
+            <button class="btn btn-soft btn-small" onclick="toggleGuidedMode()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span id="guidedBtnLabel">Start step-by-step</span>
+            </button>
+            <button class="btn btn-primary btn-small" onclick="openModal('regen')">+ Log regen</button>
+          </div>
+        </div>
+
+        <div class="sop-safety-banner">
+          <svg class="ico" viewBox="0 0 24 24" style="margin-top:2px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div>
+            <strong>Critical Safety Rule</strong>
+            Always turn <b>OFF</b> the water feed pump before changing any multiport valve position to prevent seal damage and pressure surge leaks.
+          </div>
+        </div>
+
+        <div id="guidedRunnerPanel" style="display:none"></div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">
+            <h3>System Component Overview</h3>
+            <small>Normal active positions</small>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Vessel / Component</th>
+                  <th>Primary Function</th>
+                  <th>Active Position</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>Vessel 1 (Front)</b></td>
+                  <td>Sand / Media Sediment Pre-Filter</td>
+                  <td><span class="badge">FILTER</span></td>
+                </tr>
+                <tr>
+                  <td><b>Vessel 2 (Rear)</b></td>
+                  <td>Resin Water Softener</td>
+                  <td><span class="badge">SERVICE</span></td>
+                </tr>
+                <tr>
+                  <td><b>Brine Suction Line</b></td>
+                  <td>Draws Salt Solution into Softener</td>
+                  <td><span class="badge muted">CLOSED (Open only during Brine Draw)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Step-by-Step Regeneration Procedure</h3>
+            <small>6 stages</small>
+          </div>
+          <div class="grid cols-2" id="sopReferenceSteps"></div>
+        </div>
+      </section>
+
+            <!-- REPORTS -->
+      <section id="page-reports" class="section">
+        <div class="page-head">
+          <div>
+            <h2>Notes & Reports</h2>
+            <p>Cadence averages, 6-month salt burn & spend, and estimated stock runway.</p>
+          </div>
+        </div>
+
+        <div class="grid pocket-4">
+          <div class="card"><div class="stat-label">Total cycles</div><div class="stat-val num" id="rCycles">0</div><div class="stat-sub">All time</div></div>
+          <div class="card"><div class="stat-label">Avg. salt / cycle</div><div class="stat-val num" id="rAvg">—</div><div class="stat-sub">Packets used</div></div>
+          <div class="card"><div class="stat-label">Avg. gap</div><div class="stat-val num" id="rInterval">—</div><div class="stat-sub">Days between cycles</div></div>
+          <div class="card"><div class="stat-label">Avg. packet cost</div><div class="stat-val num" id="rPrice">—</div><div class="stat-sub">Weighted average</div></div>
+        </div>
+
+        <div class="grid cols-2">
+          <div class="card"><div class="card-head"><h3>Monthly salt used</h3><small>Packets (6 months)</small></div><div id="usageChart"></div></div>
+          <div class="card"><div class="card-head"><h3>Monthly salt spend</h3><small>₹ (6 months)</small></div><div id="spendChart"></div></div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-head"><h3>Stock runway estimate</h3><small>Derived from recorded history</small></div>
+          <div id="forecast"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="page-settings" class="section">
+        <div class="page-head">
+          <div>
+            <h2>Preferences & Backup</h2>
+            <p>Cycle interval, safety floor, Android PWA install, and JSON backup files.</p>
+          </div>
+        </div>
+
+        <div class="pwa-install-card" id="pwaInstallBanner">
+          <div>
+            <strong>Install SaltWise on Android</strong>
+            <span id="pwaInstallHint">Uses <code>icon_water.png</code> for home screen icon and offline app launch.</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary btn-small" id="pwaInstallBtn" onclick="triggerPwaInstall()">Install app</button>
+          </div>
+        </div>
+
+        <div class="grid cols-2">
+          <div class="card">
+            <h3 style="margin:0 0 4px">Regeneration interval</h3>
+            <p class="hint" style="margin-top:0;margin-bottom:12px">Number of days between scheduled regenerations.</p>
+            <div class="field"><label>Interval (days)</label><input type="number" min="1" max="365" id="settingInterval"></div>
+            <button class="btn btn-primary" onclick="saveSettings()">Save schedule</button>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 4px">Salt thresholds</h3>
+            <p class="hint" style="margin-top:0;margin-bottom:12px">Alert threshold and preferred restock level.</p>
+            <div class="form-2">
+              <div class="field"><label>Safety stock (pkts)</label><input type="number" min="0" max="9999" id="settingSafety"></div>
+              <div class="field"><label>Restock target (pkts)</label><input type="number" min="1" max="9999" id="settingTarget"></div>
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">Save thresholds</button>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 4px">Opening stock</h3>
+            <p class="hint" style="margin-top:0;margin-bottom:12px">Initial balance recorded when SaltWise was set up.</p>
+            <div class="legend"><span class="legend-item">Opening balance: <b class="num" id="openingStockLabel">4 packets</b></span></div>
+            <button class="btn btn-ghost" onclick="openModal('adjust')">Record adjustment</button>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 4px">JSON backup & restore</h3>
+            <p class="hint" style="margin-top:0;margin-bottom:10px">Data stays in this browser. Export a JSON copy regularly or restore from a previous backup file.</p>
+            <div class="legend" style="margin-bottom:12px">
+              <span class="legend-item">Last export: <b class="num" id="lastBackupLabel">Never</b></span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="exportData()">Export backup</button>
+              <button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">Restore backup</button>
+              <input id="importFile" type="file" accept="application/json,.json" hidden onchange="importData(event)">
+            </div>
+            <div id="backupPreviewBox" style="margin-top:12px"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-head"><h3>Local storage status</h3><span class="badge">Offline-first</span></div>
+          <p style="margin:0 0 10px;color:var(--muted);font-size:13px">All entries are stored locally under <code style="font-size:12px">saltwise_data_v1</code> with no external server dependencies.</p>
+          <div class="legend" style="margin:0">
+            <span class="legend-item">Schema v1</span>
+            <span class="legend-item num" id="recordCount">0 records</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">SaltWise · Personal Water Softener Journal</div>
+    </main>
+  </div>
+
+  <!-- POCKET BOTTOM NAV -->
+  <nav class="mobile-bar">
+    <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Overview
+    </button>
+    <button class="nav-item" data-page="regeneration" onclick="navigate('regeneration')">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+      Regen
+    </button>
+    <button class="nav-item" data-page="inventory" onclick="navigate('inventory')">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      Salt
+    </button>
+    <button class="nav-item" data-page="hardness" onclick="navigate('hardness')">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+      Tests
+    </button>
+    <button class="nav-item" data-page="sop" onclick="navigate('sop')">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+      SOP
+    </button>
+    <button class="nav-item" data-page="reports" onclick="navigate('reports')">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Reports
+    </button>
+    <button class="nav-item" data-page="settings" onclick="navigate('settings')">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Setup
+    </button>
+  </nav>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3 id="modalTitle">New entry</h3>
+      <button class="x-btn" onclick="closeModal()" aria-label="Close">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="entryForm" onsubmit="submitEntry(event)">
+      <div id="modalFields"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveEntryBtn">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'saltwise_data_v1';
+const THEME_KEY = 'saltwise_journal_theme_v1';
+const VIEW_KEY = 'saltwise_list_views_v1';
+const PAGE_SIZE = 10;
+
+const SUN_ICO = '<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+const MOON_ICO = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+const TABLE_ICO = '<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>';
+const CARDS_ICO = '<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>';
+
+const shiftDate = (days = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const today = () => shiftDate(0);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fresh = () => ({ version: 1, createdAt: new Date().toISOString(), openingStock: 4, settings: { interval: 7, safety: 3, target: 10 }, regens: [], purchases: [], tests: [], adjustments: [] });
+
+let data = load(), modalType = null, editId = null;
+let viewModes = loadViews();
+let limits = { regen: PAGE_SIZE, purchase: PAGE_SIZE, ledger: PAGE_SIZE, hardness: PAGE_SIZE };
+
+function loadViews() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(VIEW_KEY));
+    return { regen: 'table', purchase: 'table', ledger: 'table', hardness: 'table', ...(saved || {}) };
+  } catch (e) {
+    return { regen: 'table', purchase: 'table', ledger: 'table', hardness: 'table' };
+  }
+}
+
+function setViewMode(key, mode) {
+  viewModes[key] = mode;
+  localStorage.setItem(VIEW_KEY, JSON.stringify(viewModes));
+  renderAll();
+}
+
+function renderViewSwitchers() {
+  ['regen', 'purchase', 'ledger', 'hardness'].forEach(k => {
+    const el = document.getElementById('viewSwitch-' + k);
+    if (!el) return;
+    const cur = viewModes[k] || 'table';
+    el.innerHTML = `
+      <button type="button" class="view-btn ${cur === 'table' ? 'active' : ''}" onclick="setViewMode('${k}','table')" title="Table view">${TABLE_ICO}<span>Table</span></button>
+      <button type="button" class="view-btn ${cur === 'cards' ? 'active' : ''}" onclick="setViewMode('${k}','cards')" title="Card view">${CARDS_ICO}<span>Cards</span></button>`;
+  });
+}
+
+function resetLimitAndRender(key) {
+  limits[key] = PAGE_SIZE;
+  renderAll();
+}
+
+function toggleShowMore(key, total) {
+  limits[key] = limits[key] >= total ? PAGE_SIZE : total;
+  renderAll();
+}
+
+function renderListFooter(key, shown, total) {
+  if (total <= PAGE_SIZE) return '';
+  const expanded = shown >= total;
+  return `
+    <div class="show-more-wrap">
+      <span class="showing-caption num">Showing latest ${shown} of ${total} entries</span>
+      <button type="button" class="btn btn-ghost btn-small" onclick="toggleShowMore('${key}', ${total})">
+        ${expanded ? 'Show latest 10' : `View all ${total} entries`}
+      </button>
+    </div>`;
+}
+
+function initTheme() {
+  const saved = localStorage.getItem(THEME_KEY) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  applyTheme(saved);
+}
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem(THEME_KEY, t);
+  document.getElementById('themeBtn').innerHTML = t === 'dark' ? SUN_ICO : MOON_ICO;
+  document.getElementById('metaThemeColor').setAttribute('content', t === 'dark' ? '#141918' : '#f5f1ea');
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+}
+
+function load() {
+  try {
+    const x = JSON.parse(localStorage.getItem(KEY));
+    if (x && x.version === 1) return { ...fresh(), ...x, settings: { ...fresh().settings, ...(x.settings || {}) } };
+  } catch (e) {}
+  return fresh();
+}
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(data));
+  renderAll();
+}
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmtDate(s, opts = { day: 'numeric', month: 'short', year: 'numeric' }) {
+  if (!s) return '—';
+  return new Date(s + 'T12:00:00').toLocaleDateString('en-IN', opts);
+}
+function money(n) {
+  return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function navigate(page) {
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'page-' + page));
+  document.querySelectorAll('.nav-item[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function allEvents() {
+  const ev = [
+    ...data.purchases.map(x => ({ ...x, type: 'purchase', delta: +x.packets })),
+    ...data.regens.map(x => ({ ...x, type: 'regen', delta: -x.packets })),
+    ...data.adjustments.map(x => ({ ...x, type: 'adjust', delta: x.delta }))
+  ];
+  return ev.sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || '').localeCompare(b.createdAt || ''));
+}
+
+function stockState() {
+  let bal = Number(data.openingStock) || 0, min = bal, valid = true;
+  const events = allEvents();
+  for (const e of events) {
+    bal += Number(e.delta) || 0;
+    if (bal < 0) { valid = false; min = Math.min(min, bal); }
+  }
+  return { stock: bal, valid, min, events };
+}
+
+function stockBefore(date, createdAt = '') {
+  let bal = Number(data.openingStock) || 0;
+  for (const e of allEvents()) {
+    if (e.date < date || (e.date === date && (e.createdAt || '') < createdAt)) bal += e.delta;
+  }
+  return bal;
+}
+
+function lastRegen() {
+  return [...data.regens].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''))[0];
+}
+
+function nextDue() {
+  const last = lastRegen();
+  if (!last) return null;
+  const d = new Date(last.date + 'T12:00:00');
+  d.setDate(d.getDate() + Number(data.settings.interval || 7));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function diffDays(a, b) {
+  return Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 86400000);
+}
+
+function renderAll() {
+  document.getElementById('todayChip').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const st = stockState();
+  document.getElementById('navLowDot').style.display = st.stock <= data.settings.safety ? 'inline-block' : 'none';
+  renderViewSwitchers();
+  renderDashboard();
+  renderRegens();
+  renderInventory();
+  renderHardness();
+  renderReports();
+  renderSettings();
+  renderSop();
+}
+
+function renderDashboard() {
+  const st = stockState(), due = nextDue(), todayStr = today(), last = lastRegen();
+  const cycles = data.regens.filter(x => x.date.slice(0, 7) === todayStr.slice(0, 7)).length;
+  const spend = data.purchases.filter(x => x.date.slice(0, 7) === todayStr.slice(0, 7)).reduce((a, x) => a + x.total, 0);
+
+  document.getElementById('mStock').textContent = st.stock;
+  document.getElementById('mNext').textContent = due ? fmtDate(due, { day: 'numeric', month: 'short' }) : '—';
+  const delta = due ? diffDays(due, todayStr) : null;
+  document.getElementById('mNextFoot').textContent = due ? (delta < 0 ? `${Math.abs(delta)}d overdue` : delta === 0 ? 'Due today' : `In ${delta} days`) : 'No cycle logged yet';
+  document.getElementById('mCycles').textContent = cycles;
+  document.getElementById('mSpend').textContent = money(spend);
+
+  document.getElementById('intervalLabel').textContent = `Every ${data.settings.interval} days`;
+  document.getElementById('safetyLabel').textContent = data.settings.safety;
+  document.getElementById('dueDate').textContent = due ? fmtDate(due) : 'Not scheduled';
+  document.getElementById('dueSub').textContent = last ? `Last: ${fmtDate(last.date)} · ${last.packets} pkt${last.packets === 1 ? '' : 's'} used` : 'Log your first regeneration to begin.';
+
+  const banner = document.getElementById('scheduleBanner');
+  banner.className = 'schedule-banner' + (due && delta < 0 ? ' late' : due && delta === 0 ? ' due' : '');
+  document.getElementById('dueKicker').textContent = due ? (delta < 0 ? 'OVERDUE' : delta === 0 ? 'DUE TODAY' : 'UPCOMING') : 'SCHEDULE';
+  document.getElementById('daysPill').innerHTML = due
+    ? `<strong class="num">${delta === 0 ? '0' : Math.abs(delta)}</strong><span>${delta < 0 ? 'late' : delta === 0 ? 'today' : 'days'}</span>`
+    : `<strong class="num">—</strong><span>days</span>`;
+
+  document.getElementById('scheduleCallout').innerHTML = due && delta < 0
+    ? `<div class="callout danger">Regeneration is <b>${Math.abs(delta)} day(s)</b> past due. Log it when completed.</div>`
+    : due && delta === 0
+      ? '<div class="callout warn">Regeneration is scheduled for today.</div>'
+      : due
+        ? '<div class="callout ok">Schedule is on track.</div>'
+        : '<div class="callout">Your schedule begins after the first regeneration entry.</div>';
+
+  document.getElementById('stockLarge').innerHTML = `${st.stock} <small>packets</small>`;
+  const pct = Math.max(0, Math.min(100, st.stock / Math.max(1, data.settings.target) * 100));
+  const fill = document.getElementById('stockFill');
+  fill.style.width = pct + '%';
+  fill.className = 'meter-fill' + (st.stock < data.settings.safety ? ' danger' : st.stock === data.settings.safety ? ' warn' : '');
+  document.getElementById('stockLeft').textContent = `${st.stock} packets ready`;
+  document.getElementById('stockTarget').textContent = `Target: ${data.settings.target}`;
+  document.getElementById('stockCallout').innerHTML = st.stock <= data.settings.safety
+    ? `<div class="callout ${st.stock < data.settings.safety ? 'danger' : 'warn'}">${st.stock < data.settings.safety ? 'Below' : 'At'} safety stock. Consider buying <b>${Math.max(0, data.settings.target - st.stock)} packet(s)</b>.</div>`
+    : '<div class="callout ok">Reserve is above your safety threshold.</div>';
+
+  const recent = [
+    ...data.regens.map(x => ({ ...x, type: 'regen' })),
+    ...data.purchases.map(x => ({ ...x, type: 'purchase' })),
+    ...data.tests.map(x => ({ ...x, type: 'test' }))
+  ].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, 5);
+
+  document.getElementById('recentEntries').innerHTML = recent.length
+    ? recent.map(x => `
+      <div class="entry-row">
+        <div class="entry-main">
+          <strong>${x.type === 'regen' ? 'Regeneration' : x.type === 'purchase' ? 'Salt purchase · ' + esc(x.brand) : 'Hardness test'}</strong>
+          <span>${fmtDate(x.date)} · ${x.type === 'regen' ? x.packets + ' pkt' + (x.packets === 1 ? '' : 's') + (x.notes ? ' · ' + esc(x.notes) : '') : x.type === 'purchase' ? money(x.total) : 'Raw ' + (x.raw ?? '—') + ' → Soft ' + (x.softened ?? '—') + ' ppm'}</span>
+        </div>
+        <span class="entry-delta num" style="color:${x.type === 'regen' ? 'var(--danger)' : x.type === 'purchase' ? 'var(--ok)' : 'var(--muted)'}">
+          ${x.type === 'regen' ? '−' + x.packets + ' pkt' : x.type === 'purchase' ? '+' + x.packets + ' pkt' : (x.softened ?? '—') + ' ppm'}
+        </span>
+      </div>`).join('')
+    : '<div class="empty"><b>No entries yet</b>Your regenerations, purchases, and hardness tests will appear here.</div>';
+
+  const tests = [...data.tests].sort((a, b) => b.date.localeCompare(a.date));
+  const hBox = document.getElementById('hardnessSnapshot');
+  if (!tests.length) {
+    hBox.innerHTML = '<div class="empty"><b>No water tests logged</b>Record raw and softened hardness readings.</div>';
+  } else {
+    const t = tests[0];
+    const drop = (t.raw > 0 && t.softened !== null && t.softened !== undefined) ? Math.max(0, ((t.raw - t.softened) / t.raw * 100)).toFixed(1) : null;
+    hBox.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+        <span style="font-size:12px;color:var(--muted)">Tested ${fmtDate(t.date)}</span>
+        ${drop !== null ? `<span class="badge">${drop}% reduction</span>` : ''}
+      </div>
+      <div class="ppm-pair">
+        <div class="ppm-tile"><span>Raw water</span><strong class="num">${t.raw ?? '—'} <small>ppm</small></strong></div>
+        <div class="ppm-tile"><span>Softened water</span><strong class="num" style="color:var(--accent)">${t.softened ?? '—'} <small>ppm</small></strong></div>
+      </div>
+      ${t.notes ? `<div class="hint">${esc(t.notes)}</div>` : ''}`;
+  }
+}
+
+function renderRegens() {
+  const list = [...data.regens].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+  const years = [...new Set(list.map(x => x.date.slice(0, 4)))];
+  const sel = document.getElementById('regenYear'), old = sel.value;
+  sel.innerHTML = '<option value="">All years</option>' + years.map(y => `<option>${y}</option>`).join('');
+  sel.value = old;
+  const q = (document.getElementById('regenSearch')?.value || '').toLowerCase(), yr = sel.value;
+  const filtered = list.filter(x => (!yr || x.date.startsWith(yr)) && (!q || (x.notes || '').toLowerCase().includes(q) || x.date.includes(q)));
+
+  const box = document.getElementById('regenTable');
+  if (!filtered.length) {
+    box.innerHTML = '<div class="empty"><b>No regeneration records</b>Use “+ Log regen” after completing a cycle.</div>';
+    return;
+  }
+
+  const visible = filtered.slice(0, limits.regen).map(x => ({
+    ...x,
+    after: stockBefore(x.date, (x.createdAt || '') + '~') - x.packets
+  }));
+
+  if (viewModes.regen === 'cards') {
+    box.innerHTML = `
+      <div class="record-cards">${visible.map(x => `
+        <div class="record-card">
+          <div class="record-card-top">
+            <div>
+              <div class="record-card-title num">${x.packets} pkt${x.packets === 1 ? '' : 's'} used</div>
+              <div class="record-card-date num">${fmtDate(x.date)}</div>
+            </div>
+            <span class="badge muted num">Bal: ${x.after}</span>
+          </div>
+          ${x.notes ? `<div class="record-card-notes">${esc(x.notes)}</div>` : ''}
+          <div class="record-card-foot">
+            <span style="font-size:11.5px;color:var(--muted)">Regeneration cycle</span>
+            <div class="row-actions">
+              <button class="mini-btn" onclick="editEntry('regen','${x.id}')">Edit</button>
+              <button class="mini-btn del" onclick="deleteEntry('regen','${x.id}')">Delete</button>
+            </div>
+          </div>
+        </div>`).join('')}</div>
+      ${renderListFooter('regen', visible.length, filtered.length)}`;
+  } else {
+    box.innerHTML = `
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Used</th><th>Balance after</th><th>Notes</th><th style="text-align:right">Actions</th></tr></thead><tbody>${visible.map(x => `
+        <tr>
+          <td class="num">${fmtDate(x.date)}</td>
+          <td class="num"><b>${x.packets} pkt${x.packets === 1 ? '' : 's'}</b></td>
+          <td class="num">${x.after}</td>
+          <td>${esc(x.notes || '—')}</td>
+          <td><div class="row-actions"><button class="mini-btn" onclick="editEntry('regen','${x.id}')">Edit</button><button class="mini-btn del" onclick="deleteEntry('regen','${x.id}')">Delete</button></div></td>
+        </tr>`).join('')}</tbody></table></div>
+      ${renderListFooter('regen', visible.length, filtered.length)}`;
+  }
+}
+
+function renderInventory() {
+  const st = stockState();
+  const bought = data.purchases.reduce((a, x) => a + x.packets, 0);
+  const used = data.regens.reduce((a, x) => a + x.packets, 0);
+  const spend = data.purchases.reduce((a, x) => a + x.total, 0);
+
+  [['iStock', st.stock], ['iBought', bought], ['iUsed', used], ['iSpend', money(spend)], ['inventoryLarge', st.stock], ['inventorySafety', data.settings.safety], ['openingStockLabel', data.openingStock + ' packets']].forEach(([id, v]) => document.getElementById(id).textContent = v);
+
+  const fill = document.getElementById('inventoryFill');
+  fill.style.width = Math.max(0, Math.min(100, st.stock / Math.max(1, data.settings.target) * 100)) + '%';
+  fill.className = 'meter-fill' + (st.stock < data.settings.safety ? ' danger' : st.stock === data.settings.safety ? ' warn' : '');
+
+  const status = document.getElementById('inventoryStatus');
+  status.textContent = st.stock <= data.settings.safety ? 'Low stock' : 'Healthy';
+  status.className = 'badge' + (st.stock < data.settings.safety ? ' danger' : st.stock === data.settings.safety ? ' warn' : '');
+  document.getElementById('reorderHint').textContent = `Target: ${data.settings.target} packets`;
+  document.getElementById('inventoryCallout').innerHTML = st.stock <= data.settings.safety
+    ? `<div class="callout ${st.stock < data.settings.safety ? 'danger' : 'warn'}">Stock is at or below safety floor. Buy <b>${Math.max(0, data.settings.target - st.stock)} packet(s)</b> to reach target.</div>`
+    : '<div class="callout ok">Stock is above safety floor.</div>';
+
+  const ps = [...data.purchases].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+  const pBox = document.getElementById('purchaseTable');
+  if (!ps.length) {
+    pBox.innerHTML = '<div class="empty"><b>No purchases recorded</b>Record a salt purchase to track spending and stock.</div>';
+  } else {
+    const pVisible = ps.slice(0, limits.purchase);
+    if (viewModes.purchase === 'cards') {
+      pBox.innerHTML = `
+        <div class="record-cards">${pVisible.map(x => `
+          <div class="record-card">
+            <div class="record-card-top">
+              <div>
+                <div class="record-card-title">${esc(x.brand)}</div>
+                <div class="record-card-date num">${fmtDate(x.date)}</div>
+              </div>
+              <span class="badge num">${money(x.total)}</span>
+            </div>
+            <div class="record-card-meta num">
+              <span><b>${x.packets}</b> pkts</span>
+              <span>${money(x.cost)} / pkt</span>
+            </div>
+            ${x.notes ? `<div class="record-card-notes">${esc(x.notes)}</div>` : ''}
+            <div class="record-card-foot">
+              <span style="font-size:11.5px;color:var(--muted)">Salt purchase</span>
+              <div class="row-actions">
+                <button class="mini-btn" onclick="editEntry('purchase','${x.id}')">Edit</button>
+                <button class="mini-btn del" onclick="deleteEntry('purchase','${x.id}')">Delete</button>
+              </div>
+            </div>
+          </div>`).join('')}</div>
+        ${renderListFooter('purchase', pVisible.length, ps.length)}`;
+    } else {
+      pBox.innerHTML = `
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Brand</th><th>Packets</th><th>Per pkt</th><th>Total</th><th style="text-align:right">Actions</th></tr></thead><tbody>${pVisible.map(x => `
+          <tr>
+            <td class="num">${fmtDate(x.date)}</td>
+            <td><b>${esc(x.brand)}</b></td>
+            <td class="num">${x.packets}</td>
+            <td class="num">${money(x.cost)}</td>
+            <td class="num"><b>${money(x.total)}</b></td>
+            <td><div class="row-actions"><button class="mini-btn" onclick="editEntry('purchase','${x.id}')">Edit</button><button class="mini-btn del" onclick="deleteEntry('purchase','${x.id}')">Delete</button></div></td>
+          </tr>`).join('')}</tbody></table></div>
+        ${renderListFooter('purchase', pVisible.length, ps.length)}`;
+    }
+  }
+
+  let running = data.openingStock;
+  const ledgerEntries = st.events.map(e => {
+    running += e.delta;
+    return {
+      ...e,
+      bal: running,
+      label: e.type === 'purchase' ? 'Purchase · ' + esc(e.brand || '') : e.type === 'regen' ? 'Regeneration' : 'Adjustment · ' + esc(e.reason || '')
+    };
+  }).reverse();
+
+  const lBox = document.getElementById('ledgerTable');
+  const lVisible = ledgerEntries.slice(0, limits.ledger);
+  if (viewModes.ledger === 'cards') {
+    lBox.innerHTML = `
+      <div class="record-cards">${lVisible.map(e => `
+        <div class="record-card">
+          <div class="record-card-top">
+            <div>
+              <div class="record-card-title">${e.label}</div>
+              <div class="record-card-date num">${fmtDate(e.date)}</div>
+            </div>
+            <span class="badge ${e.delta < 0 ? 'danger' : ''} num">${e.delta > 0 ? '+' : ''}${e.delta} pkt</span>
+          </div>
+          <div class="record-card-foot">
+            <span style="font-size:12px;color:var(--muted)">Balance after entry</span>
+            <strong class="num" style="font-size:13.5px">${e.bal} pkts</strong>
+          </div>
+        </div>`).join('')}</div>
+      ${renderListFooter('ledger', lVisible.length, ledgerEntries.length)}`;
+  } else {
+    lBox.innerHTML = `
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Entry</th><th>Change</th><th>Balance</th></tr></thead><tbody>${lVisible.map(e => `
+        <tr>
+          <td class="num">${fmtDate(e.date)}</td>
+          <td>${e.label}</td>
+          <td class="num" style="color:${e.delta < 0 ? 'var(--danger)' : 'var(--ok)'};font-weight:700">${e.delta > 0 ? '+' : ''}${e.delta}</td>
+          <td class="num"><b>${e.bal}</b></td>
+        </tr>`).join('')}<tr><td class="num">Setup</td><td>Opening inventory</td><td class="num" style="color:var(--ok);font-weight:700">+${data.openingStock}</td><td class="num"><b>${data.openingStock}</b></td></tr></tbody></table></div>
+      ${renderListFooter('ledger', lVisible.length, ledgerEntries.length)}`;
+  }
+}
+
+function renderHardness() {
+  const tests = [...data.tests].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+  const latest = tests[0];
+  const raw = tests.find(x => x.raw !== null && x.raw !== undefined);
+  const soft = tests.find(x => x.softened !== null && x.softened !== undefined);
+  const eff = tests.find(x => x.raw > 0 && x.softened !== null && x.softened !== undefined);
+
+  document.getElementById('hRaw').textContent = raw ? raw.raw : '—';
+  document.getElementById('hSoft').textContent = soft ? soft.softened : '—';
+  document.getElementById('hEff').textContent = eff ? Math.max(0, ((eff.raw - eff.softened) / eff.raw * 100)).toFixed(1) + '%' : '—';
+  document.getElementById('hLast').textContent = latest ? fmtDate(latest.date, { day: 'numeric', month: 'short' }) : '—';
+  document.getElementById('hCountFoot').textContent = `${tests.length} test${tests.length === 1 ? '' : 's'} logged`;
+
+  const hBox = document.getElementById('hardnessTable');
+  if (!tests.length) {
+    hBox.innerHTML = '<div class="empty"><b>No test records</b>Record raw and softened ppm readings.</div>';
+  } else {
+    const hVisible = tests.slice(0, limits.hardness);
+    if (viewModes.hardness === 'cards') {
+      hBox.innerHTML = `
+        <div class="record-cards">${hVisible.map(x => {
+          const drop = (x.raw > 0 && x.softened !== null && x.softened !== undefined) ? Math.max(0, ((x.raw - x.softened) / x.raw * 100)).toFixed(1) : null;
+          return `
+            <div class="record-card">
+              <div class="record-card-top">
+                <div>
+                  <div class="record-card-title num">Softened: ${x.softened ?? '—'} ppm</div>
+                  <div class="record-card-date num">${fmtDate(x.date)}</div>
+                </div>
+                ${drop !== null ? `<span class="badge num">${drop}% drop</span>` : ''}
+              </div>
+              <div class="record-card-meta num">
+                <span>Raw water: <b>${x.raw ?? '—'}</b> ppm</span>
+              </div>
+              ${x.notes ? `<div class="record-card-notes">${esc(x.notes)}</div>` : ''}
+              <div class="record-card-foot">
+                <span style="font-size:11.5px;color:var(--muted)">Water test</span>
+                <div class="row-actions">
+                  <button class="mini-btn" onclick="editEntry('hardness','${x.id}')">Edit</button>
+                  <button class="mini-btn del" onclick="deleteEntry('hardness','${x.id}')">Delete</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('')}</div>
+        ${renderListFooter('hardness', hVisible.length, tests.length)}`;
+    } else {
+      hBox.innerHTML = `
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Raw</th><th>Softened</th><th>Notes</th><th style="text-align:right">Actions</th></tr></thead><tbody>${hVisible.map(x => `
+          <tr>
+            <td class="num">${fmtDate(x.date)}</td>
+            <td class="num">${x.raw ?? '—'} ppm</td>
+            <td class="num"><b>${x.softened ?? '—'} ppm</b></td>
+            <td>${esc(x.notes || '—')}</td>
+            <td><div class="row-actions"><button class="mini-btn" onclick="editEntry('hardness','${x.id}')">Edit</button><button class="mini-btn del" onclick="deleteEntry('hardness','${x.id}')">Delete</button></div></td>
+          </tr>`).join('')}</tbody></table></div>
+        ${renderListFooter('hardness', hVisible.length, tests.length)}`;
+    }
+  }
+
+  const chart = document.getElementById('hardnessChart');
+  if (!tests.length) {
+    chart.innerHTML = '<div class="empty">Add water tests to view raw vs. softened readings.</div>';
+    return;
+  }
+  const recent = tests.slice(0, 8).reverse(), max = Math.max(1, ...recent.flatMap(x => [x.raw ?? 0, x.softened ?? 0]));
+  chart.innerHTML = `
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background:var(--rule-strong)"></span> Raw</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--accent)"></span> Softened</span>
+    </div>
+    <div class="chart">${recent.map(x => `
+      <div class="col-wrap">
+        <div style="display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center">
+          <div class="col-bar raw" title="Raw ${x.raw ?? '—'} ppm" style="height:${(x.raw ?? 0) / max * 86}%"></div>
+          <div class="col-bar" title="Softened ${x.softened ?? '—'} ppm" style="height:${(x.softened ?? 0) / max * 86}%"></div>
+        </div>
+        <span class="col-lbl num">${fmtDate(x.date, { day: 'numeric', month: 'short' })}</span>
+      </div>`).join('')}
+    </div>`;
+}
+
+function monthly(type) {
+  const now = new Date(), arr = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1), key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const value = type === 'usage'
+      ? data.regens.filter(x => x.date.startsWith(key)).reduce((a, x) => a + x.packets, 0)
+      : data.purchases.filter(x => x.date.startsWith(key)).reduce((a, x) => a + x.total, 0);
+    arr.push({ label: d.toLocaleDateString('en-IN', { month: 'short' }), value });
+  }
+  return arr;
+}
+
+function drawBars(id, arr, prefix = '') {
+  const max = Math.max(1, ...arr.map(x => x.value));
+  document.getElementById(id).innerHTML = `<div class="chart">${arr.map(x => `
+    <div class="col-wrap">
+      <span class="col-val num">${x.value ? prefix + Number(x.value.toFixed(0)).toLocaleString('en-IN') : ''}</span>
+      <div class="col-bar" style="height:${x.value / max * 78}%"></div>
+      <span class="col-lbl">${x.label}</span>
+    </div>`).join('')}</div>`;
+}
+
+function renderReports() {
+  const n = data.regens.length, used = data.regens.reduce((a, x) => a + x.packets, 0);
+  const sorted = [...data.regens].sort((a, b) => a.date.localeCompare(b.date));
+  const gaps = sorted.slice(1).map((x, i) => diffDays(x.date, sorted[i].date));
+  const avgGap = gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : null;
+  const qty = data.purchases.reduce((a, x) => a + x.packets, 0);
+  const spend = data.purchases.reduce((a, x) => a + x.total, 0);
+
+  document.getElementById('rCycles').textContent = n;
+  document.getElementById('rAvg').textContent = n ? (used / n).toFixed(1) : '—';
+  document.getElementById('rInterval').textContent = avgGap !== null ? avgGap.toFixed(1) + ' d' : '—';
+  document.getElementById('rPrice').textContent = qty ? money(spend / qty) : '—';
+
+  drawBars('usageChart', monthly('usage'));
+  drawBars('spendChart', monthly('spend'), '₹');
+
+  const st = stockState(), daily = avgGap && used ? used / (Math.max(1, sorted.length - 1) * avgGap) : 0;
+  let note = 'Log at least two regenerations to estimate how long your current salt stock will last.';
+  if (daily > 0) {
+    const days = Math.floor(st.stock / daily);
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    note = `At roughly <b>${(daily * 7).toFixed(2)} packets/week</b>, your current <b>${st.stock} packet(s)</b> should last about <b>${days} days</b> (around ${fmtDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)}).`;
+  }
+  document.getElementById('forecast').innerHTML = `
+    <div class="legend">
+      <span class="legend-item">Used: <b class="num">${used} pkts</b></span>
+      <span class="legend-item">Bought: <b class="num">${qty} pkts</b></span>
+      <span class="legend-item">Spend: <b class="num">${money(spend)}</b></span>
+    </div>
+    <p style="margin:0;color:var(--ink-2);font-size:13.5px">${note}</p>`;
+}
+
+function renderSettings() {
+  document.getElementById('settingInterval').value = data.settings.interval;
+  document.getElementById('settingSafety').value = data.settings.safety;
+  document.getElementById('settingTarget').value = data.settings.target;
+  document.getElementById('recordCount').textContent = (data.regens.length + data.purchases.length + data.tests.length + data.adjustments.length) + ' records';
+  updateBackupStatusLabel();
+  updatePwaInstallUi();
+}
+
+function setField(name, val) {
+  const el = document.getElementById('entryForm').elements[name];
+  if (el) {
+    el.value = val;
+    if (modalType === 'purchase') calcTotal();
+  }
+}
+
+function openModal(type, id = null) {
+  modalType = type;
+  editId = id;
+  const obj = id ? findRecord(type, id) : null;
+  document.getElementById('modalTitle').textContent = (id ? 'Edit ' : 'New ') + ({ regen: 'regeneration', purchase: 'salt purchase', hardness: 'hardness test', adjust: 'stock adjustment' }[type]);
+  document.getElementById('saveEntryBtn').textContent = id ? 'Save changes' : 'Save entry';
+  const date = obj?.date || today();
+  let html = '';
+
+  if (type === 'regen') {
+    html = `
+      <div class="form-2">
+        <div class="field">
+          <label>Date *</label>
+          <input type="date" name="date" required value="${date}" max="2100-12-31">
+          <div class="pills-row">
+            <button type="button" class="opt-pill" onclick="setField('date','${today()}')">Today</button>
+            <button type="button" class="opt-pill" onclick="setField('date','${shiftDate(-1)}')">Yesterday</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Packets used *</label>
+          <input type="number" name="packets" min="1" step="1" required value="${obj?.packets ?? 6}">
+          <div class="pills-row">
+            <button type="button" class="opt-pill" onclick="setField('packets',6)">6 pkts</button>
+            <button type="button" class="opt-pill" onclick="setField('packets',4)">4 pkts</button>
+            <button type="button" class="opt-pill" onclick="setField('packets',2)">2 pkts</button>
+          </div>
+        </div>
+        <div class="field span-2">
+          <label>Notes (optional)</label>
+          <textarea name="notes" placeholder="e.g. Weekly regeneration, brine checked">${esc(obj?.notes || '')}</textarea>
+        </div>
+      </div>
+      <div class="hint">Deducts from combined salt inventory and updates the next due date.</div>`;
+  }
+
+  if (type === 'purchase') {
+    const lastBrand = [...data.purchases].pop()?.brand || '';
+    const lastCost = [...data.purchases].pop()?.cost ?? '';
+    html = `
+      <div class="form-2">
+        <div class="field">
+          <label>Purchase date *</label>
+          <input type="date" name="date" required value="${date}">
+        </div>
+        <div class="field">
+          <label>Salt brand *</label>
+          <input name="brand" required maxlength="60" placeholder="e.g. Crystal salt brand" value="${esc(obj?.brand ?? lastBrand)}">
+        </div>
+        <div class="field">
+          <label>Packets bought *</label>
+          <input type="number" name="packets" min="1" step="1" required value="${obj?.packets ?? 6}" oninput="calcTotal()">
+          <div class="pills-row">
+            <button type="button" class="opt-pill" onclick="setField('packets',6)">6 pkts</button>
+            <button type="button" class="opt-pill" onclick="setField('packets',10)">10 pkts</button>
+            <button type="button" class="opt-pill" onclick="setField('packets',12)">12 pkts</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Price per packet (₹) *</label>
+          <input type="number" name="cost" min="0" step=".01" required value="${obj?.cost ?? lastCost}" oninput="calcTotal()">
+        </div>
+        <div class="field span-2">
+          <label>Total cost</label>
+          <input id="purchaseTotal" readonly class="num" style="font-weight:700" value="${obj ? money(obj.total) : '₹0'}">
+        </div>
+        <div class="field span-2">
+          <label>Notes (optional)</label>
+          <textarea name="notes" placeholder="Shop or remarks">${esc(obj?.notes || '')}</textarea>
+        </div>
+      </div>`;
+  }
+
+  if (type === 'hardness') {
+    html = `
+      <div class="form-2">
+        <div class="field span-2">
+          <label>Test date *</label>
+          <input type="date" name="date" required value="${date}">
+        </div>
+        <div class="field">
+          <label>Raw water (ppm)</label>
+          <input type="number" name="raw" min="0" step=".1" placeholder="Optional" value="${obj?.raw ?? ''}">
+        </div>
+        <div class="field">
+          <label>Softened water (ppm)</label>
+          <input type="number" name="softened" min="0" step=".1" placeholder="Optional" value="${obj?.softened ?? ''}">
+        </div>
+        <div class="field span-2">
+          <label>Notes (optional)</label>
+          <textarea name="notes" placeholder="Test kit or observations">${esc(obj?.notes || '')}</textarea>
+        </div>
+      </div>
+      <div class="hint">Enter raw, softened, or both readings (ppm as CaCO₃).</div>`;
+  }
+
+  if (type === 'adjust') {
+    html = `
+      <div class="field"><label>Date *</label><input type="date" name="date" required value="${today()}"></div>
+      <div class="field"><label>Packet adjustment (+ or −) *</label><input type="number" name="delta" step="1" required placeholder="e.g. 6 or -2"></div>
+      <div class="field"><label>Reason *</label><input name="reason" required placeholder="Physical stock count correction"></div>`;
+  }
+
+  document.getElementById('modalFields').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.add('open');
+  if (type === 'purchase') calcTotal();
+}
+
+function calcTotal() {
+  const f = document.getElementById('entryForm');
+  if (!f.elements.packets || !f.elements.cost) return;
+  document.getElementById('purchaseTotal').value = money((+f.elements.packets.value || 0) * (+f.elements.cost.value || 0));
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+  modalType = null;
+  editId = null;
+}
+
+function findRecord(type, id) {
+  const arr = type === 'regen' ? data.regens : type === 'purchase' ? data.purchases : type === 'hardness' ? data.tests : data.adjustments;
+  return arr.find(x => x.id === id);
+}
+
+function submitEntry(e) {
+  e.preventDefault();
+  const wasEdit = !!editId;
+  const fd = new FormData(e.target), date = fd.get('date');
+  if (!date) { toast('Please enter a date.'); return; }
+
+  let item = {
+    id: editId || uid(),
+    date,
+    createdAt: editId ? (findRecord(modalType, editId)?.createdAt || new Date().toISOString()) : new Date().toISOString()
+  };
+
+  if (modalType === 'regen') {
+    item.packets = Number(fd.get('packets'));
+    item.notes = fd.get('notes').trim();
+    if (!Number.isInteger(item.packets) || item.packets < 1) { toast('Enter a whole number of packets.'); return; }
+    const arr = data.regens, old = editId ? arr.find(x => x.id === editId) : null, backup = old ? { ...old } : null;
+    if (old) Object.assign(old, item); else arr.push(item);
+    if (!stockState().valid) {
+      if (old) Object.assign(old, backup); else arr.pop();
+      toast('Not enough salt on that date.');
+      return;
+    }
+  }
+
+  if (modalType === 'purchase') {
+    item.brand = fd.get('brand').trim();
+    item.packets = Number(fd.get('packets'));
+    item.cost = Number(fd.get('cost'));
+    item.total = Math.round(item.packets * item.cost * 100) / 100;
+    item.notes = fd.get('notes').trim();
+    if (!item.brand || !Number.isInteger(item.packets) || item.packets < 1 || !Number.isFinite(item.cost) || item.cost < 0) {
+      toast('Check brand, packets, and price.');
+      return;
+    }
+    const arr = data.purchases, old = editId ? arr.find(x => x.id === editId) : null, backup = old ? { ...old } : null;
+    if (old) Object.assign(old, item); else arr.push(item);
+    if (!stockState().valid) {
+      if (old) Object.assign(old, backup); else arr.pop();
+      toast('This change would make stock negative later.');
+      return;
+    }
+  }
+
+  if (modalType === 'hardness') {
+    item.raw = fd.get('raw') === '' ? null : Number(fd.get('raw'));
+    item.softened = fd.get('softened') === '' ? null : Number(fd.get('softened'));
+    item.notes = fd.get('notes').trim();
+    if ((item.raw === null && item.softened === null) || [item.raw, item.softened].some(x => x !== null && (!Number.isFinite(x) || x < 0))) {
+      toast('Enter at least one valid reading.');
+      return;
+    }
+    const arr = data.tests, old = editId ? arr.find(x => x.id === editId) : null;
+    if (old) Object.assign(old, item); else arr.push(item);
+  }
+
+  if (modalType === 'adjust') {
+    item.delta = Number(fd.get('delta'));
+    item.reason = fd.get('reason').trim();
+    if (!Number.isInteger(item.delta) || item.delta === 0 || !item.reason) {
+      toast('Enter a non-zero adjustment and reason.');
+      return;
+    }
+    const arr = data.adjustments, old = editId ? arr.find(x => x.id === editId) : null, backup = old ? { ...old } : null;
+    if (old) Object.assign(old, item); else arr.push(item);
+    if (!stockState().valid) {
+      if (old) Object.assign(old, backup); else arr.pop();
+      toast('Adjustment would make stock negative.');
+      return;
+    }
+  }
+
+  closeModal();
+  save();
+  toast(wasEdit ? 'Entry updated' : 'Entry saved');
+}
+
+function editEntry(type, id) { openModal(type, id); }
+
+function deleteEntry(type, id) {
+  if (!confirm('Delete this entry? Stock balances will recalculate.')) return;
+  const arr = type === 'regen' ? data.regens : type === 'purchase' ? data.purchases : data.tests;
+  const idx = arr.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const item = arr[idx];
+  arr.splice(idx, 1);
+  if (!stockState().valid) {
+    arr.splice(idx, 0, item);
+    toast('Cannot delete: would cause negative stock.');
+    return;
+  }
+  save();
+  toast('Entry deleted');
+}
+
+function saveSettings() {
+  const interval = Number(document.getElementById('settingInterval').value);
+  const safety = Number(document.getElementById('settingSafety').value);
+  const target = Number(document.getElementById('settingTarget').value);
+  if (!Number.isInteger(interval) || interval < 1 || interval > 365 || !Number.isInteger(safety) || safety < 0 || !Number.isInteger(target) || target < 1 || target < safety) {
+    toast('Check values: target must be at least safety stock.');
+    return;
+  }
+  data.settings = { interval, safety, target };
+  save();
+  toast('Preferences saved');
+}
+
+const BACKUP_META_KEY = 'saltwise_last_backup_v1';
+
+function setLastBackupTime(isoStr = new Date().toISOString()) {
+  try { localStorage.setItem(BACKUP_META_KEY, isoStr); } catch (e) {}
+  updateBackupStatusLabel();
+}
+
+function updateBackupStatusLabel() {
+  const el = document.getElementById('lastBackupLabel');
+  if (!el) return;
+  const raw = localStorage.getItem(BACKUP_META_KEY);
+  if (!raw) { el.textContent = 'Never'; return; }
+  const d = new Date(raw);
+  el.textContent = isNaN(d.getTime())
+    ? 'Recorded'
+    : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function exportData() {
+  const payload = {
+    app: 'SaltWise',
+    exportedAt: new Date().toISOString(),
+    ...data
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `SaltWise_Backup_${today()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  setLastBackupTime();
+  toast('Backup JSON exported');
+}
+
+function validateAndNormalizeBackup(rawObj) {
+  if (!rawObj || typeof rawObj !== 'object') throw new Error('Invalid JSON file');
+  const candidate = rawObj.regens ? rawObj : (rawObj.data && rawObj.data.regens ? rawObj.data : null);
+  if (!candidate) throw new Error('Missing SaltWise journal records');
+  if (!Array.isArray(candidate.regens) || !Array.isArray(candidate.purchases) || !Array.isArray(candidate.tests) || !candidate.settings) {
+    throw new Error('Backup structure is incomplete');
+  }
+  const merged = {
+    ...fresh(),
+    ...candidate,
+    version: 1,
+    openingStock: Number.isFinite(Number(candidate.openingStock)) ? Number(candidate.openingStock) : 4,
+    adjustments: Array.isArray(candidate.adjustments) ? candidate.adjustments : [],
+    settings: { ...fresh().settings, ...(candidate.settings || {}) }
+  };
+  return merged;
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const candidate = validateAndNormalizeBackup(parsed);
+      const prevData = JSON.parse(JSON.stringify(data));
+      data = candidate;
+      if (!stockState().valid) {
+        data = prevData;
+        throw new Error('Backup contains entries that result in negative salt stock');
+      }
+      const counts = {
+        regens: data.regens.length,
+        purchases: data.purchases.length,
+        tests: data.tests.length,
+        adjustments: data.adjustments.length
+      };
+      save();
+      setLastBackupTime();
+      const preview = document.getElementById('backupPreviewBox');
+      if (preview) {
+        preview.innerHTML = `<div class="callout ok">Restored <b>${esc(file.name)}</b>: ${counts.regens} regens, ${counts.purchases} purchases, ${counts.tests} tests, ${counts.adjustments} adjustments.</div>`;
+      }
+      toast('Backup restored successfully');
+    } catch (err) {
+      const preview = document.getElementById('backupPreviewBox');
+      if (preview) {
+        preview.innerHTML = `<div class="callout danger">Restore failed: ${esc(err.message)}</div>`;
+      }
+      alert('Restore failed: ' + err.message);
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+let deferredPwaPrompt = null;
+
+function initPwaSupport() {
+  window.addEventListener('beforeinstallprompt', (ev) => {
+    ev.preventDefault();
+    deferredPwaPrompt = ev;
+    updatePwaInstallUi();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPwaPrompt = null;
+    updatePwaInstallUi(true);
+    toast('SaltWise installed on device');
+  });
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  updatePwaInstallUi();
+}
+
+function updatePwaInstallUi(justInstalled = false) {
+  const btn = document.getElementById('pwaInstallBtn');
+  const hint = document.getElementById('pwaInstallHint');
+  if (!btn || !hint) return;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone || justInstalled) {
+    btn.textContent = 'Installed';
+    btn.disabled = true;
+    hint.innerHTML = 'Running as an installed standalone app using <code>icon_water.png</code>.';
+  } else if (deferredPwaPrompt) {
+    btn.textContent = 'Install app';
+    btn.disabled = false;
+    hint.innerHTML = 'Ready to install on Android using <code>icon_water.png</code>.';
+  } else {
+    btn.textContent = 'How to install';
+    btn.disabled = false;
+    hint.innerHTML = 'Uses <code>icon_water.png</code>. On Android Chrome, open menu (⋮) → <b>Install app</b> or <b>Add to Home screen</b>.';
+  }
+}
+
+async function triggerPwaInstall() {
+  if (deferredPwaPrompt) {
+    deferredPwaPrompt.prompt();
+    const res = await deferredPwaPrompt.userChoice.catch(() => null);
+    deferredPwaPrompt = null;
+    updatePwaInstallUi(res && res.outcome === 'accepted');
+    return;
+  }
+  alert('To install on Android:\n1. Host this HTML file and icon_water.png on HTTPS (such as GitHub Pages).\n2. Open in Chrome on Android.\n3. Tap the menu (⋮) and choose "Install app" or "Add to Home screen".');
+}
+
+
+const SOP_STEPS = [
+  {
+    num: 1,
+    title: 'Backwash the Sand/Media Pre-Filter Vessel',
+    timerSec: 600,
+    timerLabel: '10-min backwash timer',
+    bullets: [
+      'Turn OFF the feed pump.',
+      'Rotate Valve 1 (Front Tank) handle to BACK WASH.',
+      'Turn ON the pump and allow it to run for approximately 10 minutes to flush out trapped dirt and sediment to the drain.'
+    ]
+  },
+  {
+    num: 2,
+    title: 'Prepare the Brine (Salt) Solution',
+    timerSec: 0,
+    bullets: [
+      'Pour non-iodized water softener salt into a clean bucket.',
+      'Fill with clean water and mix thoroughly until salt crystals dissolve into a concentrated brine.',
+      'Place the blue suction pipe deep into the bottom of the brine bucket.'
+    ]
+  },
+  {
+    num: 3,
+    title: 'Set Media Filter to Filter Mode',
+    timerSec: 0,
+    bullets: [
+      'Turn OFF the pump.',
+      'Rotate Valve 1 clockwise to the FILTER position.'
+    ]
+  },
+  {
+    num: 4,
+    title: 'Brine Suction & Resin Recharge',
+    timerSec: 0,
+    bullets: [
+      'Rotate Valve 2 (Softener Tank) to SLOW RINSE / REGENERATION.',
+      'Open the small inline valve on the blue brine suction pipe.',
+      'Turn ON the pump. Let it suction the full brine solution from the bucket into the resin bed.'
+    ]
+  },
+  {
+    num: 5,
+    title: 'Fast Rinse',
+    timerSec: 600,
+    timerLabel: '10-min fast rinse timer',
+    bullets: [
+      'Turn OFF the pump as soon as the bucket is empty.',
+      'Close the small brine line valve.',
+      'Rotate Valve 2 to FAST RINSE.',
+      'Turn ON the pump and run for 10 minutes to rinse out all remaining salt traces.'
+    ]
+  },
+  {
+    num: 6,
+    title: 'Return System to Normal Operation',
+    timerSec: 0,
+    bullets: [
+      'Turn OFF the pump.',
+      'Rotate Valve 2 to SERVICE.',
+      'Verify: Valve 1 is on FILTER, Valve 2 is on SERVICE, and the small brine line valve is CLOSED.',
+      'Turn ON the pump. The system is now ready and softening water.'
+    ]
+  }
+];
+
+let guidedActive = false;
+let guidedStepIdx = 0;
+let guidedChecked = {};
+let timerRemaining = 0;
+let timerRunning = false;
+let timerIntervalId = null;
+
+function formatSecs(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function stopStepTimer() {
+  timerRunning = false;
+  if (timerIntervalId) {
+    clearInterval(timerIntervalId);
+    timerIntervalId = null;
+  }
+}
+
+function toggleStepTimer(defaultSec) {
+  if (timerRunning) {
+    stopStepTimer();
+    renderSop();
+    return;
+  }
+  if (timerRemaining <= 0) timerRemaining = defaultSec || 600;
+  timerRunning = true;
+  timerIntervalId = setInterval(() => {
+    if (timerRemaining > 0) {
+      timerRemaining -= 1;
+      const el = document.getElementById('stepTimerDisplay');
+      if (el) el.textContent = formatSecs(timerRemaining);
+    } else {
+      stopStepTimer();
+      toast('Timer finished!');
+      renderSop();
+    }
+  }, 1000);
+  renderSop();
+}
+
+function resetStepTimer(defaultSec) {
+  stopStepTimer();
+  timerRemaining = defaultSec || 0;
+  renderSop();
+}
+
+function toggleGuidedMode(forceOpen = null) {
+  guidedActive = forceOpen !== null ? forceOpen : !guidedActive;
+  if (guidedActive) {
+    stopStepTimer();
+    const st = SOP_STEPS[guidedStepIdx];
+    timerRemaining = st?.timerSec || 0;
+  } else {
+    stopStepTimer();
+  }
+  renderSop();
+}
+
+function setGuidedStep(idx) {
+  stopStepTimer();
+  guidedStepIdx = Math.max(0, Math.min(SOP_STEPS.length - 1, idx));
+  const st = SOP_STEPS[guidedStepIdx];
+  timerRemaining = st?.timerSec || 0;
+  renderSop();
+}
+
+function toggleChecklistItem(stepNum, bulletIdx) {
+  const key = `${stepNum}_${bulletIdx}`;
+  guidedChecked[key] = !guidedChecked[key];
+  renderSop();
+}
+
+function renderSop() {
+  const refEl = document.getElementById('sopReferenceSteps');
+  if (!refEl) return;
+
+  refEl.innerHTML = SOP_STEPS.map((s, idx) => `
+    <div class="sop-step-card">
+      <div class="sop-step-head">
+        <span class="step-badge num">${s.num}</span>
+        <h4>${esc(s.title)}</h4>
+      </div>
+      <ul>${s.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        ${s.timerSec ? `<span class="badge muted num">~${Math.round(s.timerSec / 60)} min step</span>` : '<span></span>'}
+        <button type="button" class="mini-btn" onclick="guidedStepIdx=${idx};toggleGuidedMode(true);document.getElementById('guidedRunnerPanel').scrollIntoView({behavior:'smooth',block:'nearest'})">Start at step ${s.num}</button>
+      </div>
+    </div>`).join('');
+
+  const labelEl = document.getElementById('guidedBtnLabel');
+  if (labelEl) labelEl.textContent = guidedActive ? 'Exit step-by-step' : 'Start step-by-step';
+
+  const panel = document.getElementById('guidedRunnerPanel');
+  if (!panel) return;
+  if (!guidedActive) {
+    panel.style.display = 'none';
+    panel.innerHTML = '';
+    return;
+  }
+
+  panel.style.display = 'block';
+  const step = SOP_STEPS[guidedStepIdx];
+  const pct = ((guidedStepIdx + 1) / SOP_STEPS.length) * 100;
+
+  const timerHtml = step.timerSec ? `
+    <div class="timer-bar">
+      <div>
+        <div style="font-size:11.5px;font-weight:700;color:var(--accent-ink)">${esc(step.timerLabel || 'Step timer')}</div>
+        <div class="timer-readout num" id="stepTimerDisplay">${formatSecs(timerRemaining || step.timerSec)}</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn btn-primary btn-small" onclick="toggleStepTimer(${step.timerSec})">${timerRunning ? 'Pause' : 'Start'}</button>
+        <button type="button" class="btn btn-ghost btn-small" onclick="resetStepTimer(${step.timerSec})">Reset</button>
+      </div>
+    </div>` : '';
+
+  const checksHtml = step.bullets.map((b, bIdx) => {
+    const k = `${step.num}_${bIdx}`;
+    const checked = !!guidedChecked[k];
+    return `
+      <label class="guided-check-item ${checked ? 'done' : ''}">
+        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklistItem(${step.num}, ${bIdx})">
+        <span>${esc(b)}</span>
+      </label>`;
+  }).join('');
+
+  const isLast = guidedStepIdx === SOP_STEPS.length - 1;
+
+  panel.innerHTML = `
+    <div class="guided-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="guided-stage-kicker num">Step ${step.num} of ${SOP_STEPS.length}</span>
+        <button type="button" class="mini-btn" onclick="toggleGuidedMode(false)">Close guide</button>
+      </div>
+      <div class="guided-progress-track">
+        <div class="guided-progress-fill" style="width:${pct}%"></div>
+      </div>
+      <h3 class="guided-stage-title">${esc(step.title)}</h3>
+      ${timerHtml}
+      <div class="guided-checklist">${checksHtml}</div>
+      <div class="guided-nav-row">
+        <button type="button" class="btn btn-ghost btn-small" ${guidedStepIdx === 0 ? 'disabled style="opacity:0.45"' : ''} onclick="setGuidedStep(${guidedStepIdx - 1})">Previous step</button>
+        <div style="display:flex;gap:8px">
+          ${!isLast
+            ? `<button type="button" class="btn btn-primary btn-small" onclick="setGuidedStep(${guidedStepIdx + 1})">Next step</button>`
+            : `<button type="button" class="btn btn-primary btn-small" onclick="toggleGuidedMode(false);openModal('regen')">Complete & log regen</button>`
+          }
+        </div>
+      </div>
+    </div>`;
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+initTheme();
+initPwaSupport();
+renderAll();
+</script>
+</body>
+</html>

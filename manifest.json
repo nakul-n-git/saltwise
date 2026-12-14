@@ -1,0 +1,19 @@
+{
+  "name": "SaltWise \u2014 Water Softener Journal",
+  "short_name": "SaltWise",
+  "description": "Track water softener regenerations, salt inventory, hardness tests, and regeneration SOP.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f1ea",
+  "theme_color": "#2c6e5c",
+  "icons": [
+    {
+      "src": "icon_water.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
